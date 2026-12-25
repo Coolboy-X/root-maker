@@ -167,6 +167,13 @@ extract_rootfs() {
 configure_environment() {
     info "Configuring DNS, hostname, and ${BRAND_NAME} branding..."
 
+    # Ensure apt/dpkg state directories exist and are writable under PRoot
+    mkdir -p "${ROOTFS_DIR}"/var/lib/apt/lists/partial \
+        "${ROOTFS_DIR}"/var/cache/apt/archives/partial \
+        "${ROOTFS_DIR}"/var/lib/dpkg
+    chmod 755 "${ROOTFS_DIR}/var/lib/apt/lists" "${ROOTFS_DIR}/var/lib/apt/lists/partial"
+    printf 'APT::Sandbox::User "root";\n' > "${ROOTFS_DIR}/etc/apt/apt.conf.d/99proot-sandbox"
+
     # DNS configuration (remove symlink if present)
     rm -f "${ROOTFS_DIR}/etc/resolv.conf"
     cat > "${ROOTFS_DIR}/etc/resolv.conf" <<'EOF'
